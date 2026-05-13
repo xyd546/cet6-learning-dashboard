@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CET-6 总控学习驾驶舱 v0.2</title>
+<style>
+:root{--bg:#04110d;--line:rgba(219,255,239,.10);--text:#f3fff8;--muted:#b6dbc8;--soft:#8bc8a6;--brand:#9cffcf;--brand2:#60e6a8;--brand3:#d9fff0;--shadow:0 18px 46px rgba(0,0,0,.34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:radial-gradient(900px 420px at 90% -5%, rgba(97,255,190,.16), transparent 50%),radial-gradient(820px 520px at -10% 10%, rgba(73,208,154,.14), transparent 50%),linear-gradient(180deg,#03100c 0%,#061913 50%,#071510 100%)}
+button{font-family:inherit;cursor:pointer;border:none;background:transparent;color:inherit}
+.container{width:min(1800px,98vw);margin:0 auto;padding:24px 0 80px}
+.header{padding:28px 32px;border-radius:32px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(10,40,30,.98),rgba(6,19,14,.98));box-shadow:var(--shadow);margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.header h1{margin:0;font-size:36px}
+.header p{margin:8px 0 0;color:var(--muted)}
+.header-badge{padding:12px 18px;border-radius:999px;background:rgba(156,255,210,.12);border:1px solid rgba(156,255,210,.20);font-size:14px}
+.section{padding:28px 32px;border-radius:32px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(10,30,22,.96),rgba(6,18,14,.96));box-shadow:var(--shadow);margin-bottom:24px}
+.section-title{margin:0 0 20px;font-size:28px;display:flex;align-items:center;gap:12px}
+.section-title span{font-size:16px;color:var(--muted);font-weight:400}
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{padding:20px;border-radius:20px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:center}
+.stat-card b{display:block;font-size:32px;color:var(--brand)}
+.stat-card span{display:block;margin-top:8px;color:var(--muted);font-size:14px}
+.action-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.action-btn{padding:14px 24px;border-radius:999px;border:1px solid rgba(156,255,210,.16);background:rgba(255,255,255,.03);color:var(--text);font-size:15px;transition:all .2s}
+.action-btn:hover{background:rgba(156,255,210,.12)}
+.action-btn.active{background:rgba(156,255,210,.14);border-color:rgba(156,255,210,.24)}
+.lists-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.list-card{padding:18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(13,36,28,.95),rgba(7,18,14,.95))}
+.list-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.list-number{font-size:20px;font-weight:700;color:var(--brand)}
+.list-words{font-size:12px;color:var(--muted)}
+.list-progress{height:6px;border-radius:999px;background:rgba(255,255,255,.05);margin:10px 0;overflow:hidden}
+.list-progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width .4s}
+.list-stats{display:flex;gap:12px;font-size:12px;color:var(--muted)}
+.list-stats b{color:var(--brand)}
+.list-range{font-size:12px;color:var(--soft);margin:8px 0 0}
+.list-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.list-btn{padding:6px 12px;border-radius:999px;border:1px solid rgba(156,255,210,.10);background:rgba(255,255,255,.02);font-size:12px;transition:all .15s}
+.list-btn:hover{background:rgba(156,255,210,.08)}
+.list-btn.active{background:rgba(156,255,210,.12)}
+.search-box{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.search-input{flex:1 1 380px;height:48px;padding:0 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font-size:15px;outline:none}
+.search-input:focus{border-color:rgba(156,255,210,.24)}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.filter-btn{padding:8px 16px;border-radius:999px;border:1px solid rgba(156,255,210,.10);background:rgba(255,255,255,.02);color:var(--text);font-size:13px;transition:all .15s}
+.filter-btn:hover{background:rgba(156,255,210,.08)}
+.filter-btn.active{background:rgba(156,255,210,.14);border-color:rgba(156,255,210,.24)}
+select{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font-size:13px;outline:none}
+.results-info{margin-bottom:14px;padding:10px 14px;border-radius:12px;background:rgba(156,255,210,.06);border:1px solid rgba(156,255,210,.10);color:var(--brand3);font-size:13px}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.word-card{padding:16px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(13,36,28,.95),rgba(7,18,14,.95))}
+.word-card.starred{border-color:rgba(255,215,0,.3);background:linear-gradient(135deg,rgba(30,60,45,.98),rgba(15,35,25,.98))}
+.word-word{font-size:24px;font-weight:700;color:var(--brand)}
+.word-meta{font-size:14px;color:var(--muted);margin-top:4px}
+.word-badge{padding:4px 10px;border-radius:999px;background:rgba(156,255,210,.08);border:1px solid rgba(156,255,210,.14);font-size:11px;color:var(--soft);margin-top:6px;display:inline-block}
+.word-details{margin-top:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.02)}
+.word-phrase{font-size:14px}
+.word-phrase-zh{font-size:13px;color:var(--muted);margin-top:4px}
+.word-sentence{font-size:13px;color:var(--soft);margin-top:10px;line-height:1.6}
+.word-source{font-size:11px;color:var(--muted);margin-top:10px}
+.word-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.word-btn{padding:6px 12px;border-radius:999px;border:1px solid rgba(156,255,210,.10);background:rgba(255,255,255,.02);font-size:12px;transition:all .15s}
+.word-btn:hover{background:rgba(156,255,210,.08)}
+.word-btn.star{color:#ffd700}
+.word-btn.speak{color:#7ce7ff}
+.word-btn.known-btn{color:var(--brand);border-color:rgba(156,255,210,.2)}
+.empty-state{padding:40px;text-align:center;color:var(--muted);border:1px dashed rgba(255,255,255,.12);border-radius:18px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:999px;background:rgba(6,25,19,.98);border:1px solid rgba(156,255,210,.24);color:var(--brand);font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:10000;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+@media(max-width:768px){.header{flex-direction:column;text-align:center}.lists-grid,.word-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<div>
+<h1>🛸 CET-6 总控学习驾驶舱</h1>
+<p>全局词库 · 进度总览 · 重点回炉</p>
+</div>
+<div class="header-badge">v0.2 · 离线版</div>
+</div>
+
+<!-- 01 学习驾驶舱 -->
+<div class="section" id="cockpit">
+<h2 class="section-title">01 学习驾驶舱 <span>全局进度一目了然</span></h2>
+<div class="stats-grid">
+<div class="stat-card"><b id="totalLists">0</b><span>总 List 数</span></div>
+<div class="stat-card"><b id="totalWords">0</b><span>总词数</span></div>
+<div class="stat-card"><b id="knownWords">0</b><span>已会词数</span></div>
+<div class="stat-card"><b id="starredWords">0</b><span>重点词数</span></div>
+<div class="stat-card"><b id="progressPercent">0%</b><span>总进度</span></div>
+</div>
+<div class="action-row">
+<button class="action-btn" id="continueBtn">▶ 继续上次</button>
+<button class="action-btn" id="starredOnlyBtn">★ 只刷重点词</button>
+<button class="action-btn" id="unknownOnlyBtn">○ 只刷未会词</button>
+<button class="action-btn" id="random20Btn">🎲 随机20词</button>
+</div>
+</div>
+
+<!-- 02 List 总目录 -->
+<div class="section" id="catalog">
+<h2 class="section-title">02 List 总目录 <span>快速跳转任一List</span></h2>
+<div class="lists-grid" id="listsGrid"></div>
+</div>
+
+<!-- 03 全局词库搜索 -->
+<div class="section" id="search">
+<h2 class="section-title">03 全局词库搜索 <span>共 <b id="searchTotal">0</b> 词</span></h2>
+<div class="search-box">
+<input type="text" class="search-input" id="searchInput" placeholder="搜索单词/中文/短语/例句..."/>
+</div>
+<div class="filter-row">
+<button class="filter-btn active" data-filter="all">全部词</button>
+<button class="filter-btn" data-filter="known">已会词</button>
+<button class="filter-btn" data-filter="unknown">未会词</button>
+<button class="filter-btn" data-filter="starred">重点词</button>
+<select id="themeSelect"><option value="">按主题</option></select>
+<select id="listSelect"><option value="">按 List</option></select>
+</div>
+<div class="results-info" id="resultsInfo">显示全部 <b>0</b> 个词</div>
+<div class="word-grid" id="searchResults"></div>
+<div class="empty-state hidden" id="searchEmpty">没有找到匹配结果</div>
+</div>
+
+<!-- 04 重点回炉中心 -->
+<div class="section" id="review">
+<h2 class="section-title">04 重点回炉中心 <span>星标词汇 · 集中复习</span></h2>
+<div class="filter-row">
+<button class="filter-btn active" data-review="all">全部平铺</button>
+<button class="filter-btn" data-review="byList">按 List 分组</button>
+<button class="filter-btn" data-review="byTheme">按主题分组</button>
+</div>
+<div class="action-row">
+<button class="action-btn" id="speakAllBtn">🔊 朗读结果</button>
+<button class="action-btn" id="exportTxtBtn">📄 导出 TXT</button>
+<button class="action-btn" id="exportJsonBtn">📋 导出 JSON</button>
+</div>
+<div class="results-info" id="reviewInfo">重点词总数: <b>0</b></div>
+<div class="word-grid" id="reviewResults"></div>
+<div class="empty-state hidden" id="reviewEmpty">暂无重点词，请先在词库中标记 ★</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./data/cet6_manifest.js"></script>
+<script>
+(function(){
+'use strict';
+
+// ========== 全局状态 ==========
+const PORTAL_KEY = 'cet6_global_portal_state_v1';
+const manifest = window.CET6_MANIFEST || null;
+
+// 状态
+let globalState = {};
+let currentFilter = 'all';
+let currentTheme = '';
+let currentList = '';
+let currentReview = 'all';
+let listStates = {};
+
+// ========== 初始化 ==========
+function init() {
+    if (!manifest) {
+        document.body.innerHTML = '<div style="padding:60px;text-align:center;color:#b6dbc8">无法加载词库数据，请检查 data/cet6_manifest.js 是否存在</div>';
+        return;
+    }
+    
+    // 加载全局状态
+    try {
+        globalState = JSON.parse(localStorage.getItem(PORTAL_KEY) || '{}');
+    } catch(e) {
+        globalState = {};
+    }
+    
+    // 读取所有List状态
+    manifest.lists.forEach(l => {
+        listStates[l.storageKey] = robustReadState(l.storageKey);
+    });
+    
+    // 填充下拉选项
+    populateSelects();
+    
+    // 渲染
+    renderCockpit();
+    renderCatalog();
+    renderSearchResults();
+    renderReviewResults();
+    
+    // 恢复筛选
+    if (globalState.lastFilter) {
+        setFilter(globalState.lastFilter);
+    }
+    if (globalState.lastSearch) {
+        document.getElementById('searchInput').value = globalState.lastSearch;
+    }
+    
+    // 事件绑定
+    bindEvents();
+}
+
+function robustReadState(storageKey) {
+    /** 兼容多种状态格式读取 */
+    let knownSet = new Set();
+    let starredSet = new Set();
+    
+    try {
+        const data = localStorage.getItem(storageKey);
+        if (!data) return { knownSet, starredSet };
+        
+        const state = JSON.parse(data);
+        
+        // known字段
+        const knownField = state.known || state.learned || state.done || state.checked || [];
+        if (Array.isArray(knownField)) {
+            knownField.forEach(w => knownSet.add(String(w)));
+        } else if (typeof knownField === 'object') {
+            Object.keys(knownField).forEach(w => knownSet.add(String(w)));
+        }
+        
+        // starred字段
+        const starredField = state.starred || state.stars || state.favorite || state.favourites || state.marked || [];
+        if (Array.isArray(starredField)) {
+            starredField.forEach(w => starredSet.add(String(w)));
+        } else if (typeof starredField === 'object') {
+            Object.keys(starredField).forEach(w => starredSet.add(String(w)));
+        }
+        
+    } catch(e) {
+        // 解析失败，返回空状态
+    }
+    
+    return { knownSet, starredSet };
+}
+
+function saveListState(storageKey, knownSet, starredSet) {
+    const state = {
+        known: [...knownSet],
+        starred: [...starredSet]
+    };
+    localStorage.setItem(storageKey, JSON.stringify(state));
+}
+
+function isWordKnown(word) {
+    for (const l of manifest.lists) {
+        const s = listStates[l.storageKey];
+        if (s && (s.knownSet.has(word) || s.knownSet.has('List' + l.listNo + '::' + word))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function isWordStarred(word) {
+    for (const l of manifest.lists) {
+        const s = listStates[l.storageKey];
+        if (s && (s.starredSet.has(word) || s.starredSet.has('List' + l.listNo + '::' + word))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function getKnownCount() {
+    let count = 0;
+    manifest.lists.forEach(l => {
+        const s = listStates[l.storageKey];
+        if (s) count += s.knownSet.size;
+    });
+    return count;
+}
+
+function getStarredCount() {
+    let count = 0;
+    manifest.lists.forEach(l => {
+        const s = listStates[l.storageKey];
+        if (s) count += s.starredSet.size;
+    });
+    return count;
+}
+
+function getListKnownCount(listNo) {
+    const l = manifest.lists.find(x => x.listNo === listNo);
+    if (!l) return 0;
+    const s = listStates[l.storageKey];
+    return s ? s.knownSet.size : 0;
+}
+
+function getListStarredCount(listNo) {
+    const l = manifest.lists.find(x => x.listNo === listNo);
+    if (!l) return 0;
+    const s = listStates[l.storageKey];
+    return s ? s.starredSet.size : 0;
+}
+
+function toggleKnown(word, storageKey, btn) {
+    const s = listStates[storageKey];
+    if (!s) return;
+    
+    if (s.knownSet.has(word)) {
+        s.knownSet.delete(word);
+    } else {
+        s.knownSet.add(word);
+    }
+    
+    saveListState(storageKey, s.knownSet, s.starredSet);
+    
+    if (btn) {
+        btn.textContent = s.knownSet.has(word) ? '✓ 已会' : '○ 标记已会';
+        btn.classList.toggle('known-btn', s.knownSet.has(word));
+    }
+    
+    renderCockpit();
+    renderCatalog();
+    renderSearchResults();
+    renderReviewResults();
+}
+
+function toggleStar(word, storageKey, btn) {
+    const s = listStates[storageKey];
+    if (!s) return;
+    
+    if (s.starredSet.has(word)) {
+        s.starredSet.delete(word);
+    } else {
+        s.starredSet.add(word);
+    }
+    
+    saveListState(storageKey, s.knownSet, s.starredSet);
+    
+    if (btn) {
+        btn.textContent = s.starredSet.has(word) ? '★ 已重点' : '☆ 标记重点';
+    }
+    
+    renderCockpit();
+    renderCatalog();
+    renderSearchResults();
+    renderReviewResults();
+}
+
+function saveGlobalState() {
+    globalState.lastSearch = document.getElementById('searchInput').value;
+    globalState.lastFilter = currentFilter;
+    localStorage.setItem(PORTAL_KEY, JSON.stringify(globalState));
+}
+
+// ========== 渲染函数 ==========
+function renderCockpit() {
+    document.getElementById('totalLists').textContent = manifest.summary.listCount;
+    document.getElementById('totalWords').textContent = manifest.summary.totalWords;
+    document.getElementById('knownWords').textContent = getKnownCount();
+    document.getElementById('starredWords').textContent = getStarredCount();
+    const pct = manifest.summary.totalWords > 0 ? ((getKnownCount() / manifest.summary.totalWords) * 100).toFixed(1) : '0.0';
+    document.getElementById('progressPercent').textContent = pct + '%';
+    document.getElementById('searchTotal').textContent = manifest.summary.totalWords;
+}
+
+function renderCatalog() {
+    const grid = document.getElementById('listsGrid');
+    grid.innerHTML = manifest.lists.map(l => {
+        const known = getListKnownCount(l.listNo);
+        const starred = getListStarredCount(l.listNo);
+        const pct = l.wordCount > 0 ? (known / l.wordCount * 100).toFixed(0) : 0;
+        return `<div class="list-card">
+            <div class="list-card-header">
+                <span class="list-number">List ${l.listNo}</span>
+                <span class="list-words">${l.wordCount} 词</span>
+            </div>
+            <div class="list-progress"><div class="list-progress-bar" style="width:${pct}%"></div></div>
+            <div class="list-stats">
+                <span>已会 <b>${known}</b></span>
+                <span>重点 <b>${starred}</b></span>
+            </div>
+            <div class="list-range">${l.firstWord} → ${l.lastWord}</div>
+            <div class="list-actions">
+                <button class="list-btn active" onclick="openList('${l.relativePath}')">📖 完整</button>
+                <button class="list-btn" onclick="openList('${l.relativePath}',true)">★ 重点</button>
+                <button class="list-btn" onclick="openList('${l.relativePath}',false)">○ 未会</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderSearchResults() {
+    const grid = document.getElementById('searchResults');
+    const empty = document.getElementById('searchEmpty');
+    const info = document.getElementById('resultsInfo');
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    
+    let results = manifest.allEntries || [];
+    
+    // 筛选
+    if (currentFilter === 'known') results = results.filter(e => isWordKnown(e.word));
+    else if (currentFilter === 'unknown') results = results.filter(e => !isWordKnown(e.word));
+    else if (currentFilter === 'starred') results = results.filter(e => isWordStarred(e.word));
+    
+    if (currentTheme) results = results.filter(e => e.theme === currentTheme);
+    if (currentList) results = results.filter(e => e.listNo === parseInt(currentList));
+    
+    // 搜索
+    if (q) {
+        results = results.filter(e =>
+            e.word.toLowerCase().includes(q) ||
+            e.zh.toLowerCase().includes(q) ||
+            e.pos.toLowerCase().includes(q) ||
+            e.theme.toLowerCase().includes(q) ||
+            e.phrase.toLowerCase().includes(q) ||
+            e.phraseZh.toLowerCase().includes(q) ||
+            e.sentence.toLowerCase().includes(q) ||
+            e.sentenceZh.toLowerCase().includes(q)
+        );
+    }
+    
+    info.innerHTML = `显示 <b>${results.length}</b> / ${manifest.summary.totalWords} 个词`;
+    
+    if (!results.length) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+    }
+    
+    grid.classList.remove('hidden');
+    empty.classList.add('hidden');
+    
+    grid.innerHTML = results.map(e => {
+        const known = isWordKnown(e.word);
+        const starred = isWordStarred(e.word);
+        return `<div class="word-card ${starred ? 'starred' : ''}">
+            <div class="word-word">${e.word}</div>
+            <div class="word-meta">${e.pos} ${e.zh}</div>
+            <span class="word-badge">${e.theme} · ${e.listId}</span>
+            ${e.phrase ? `<div class="word-details"><div class="word-phrase">${e.phrase}</div><div class="word-phrase-zh">${e.phraseZh}</div></div>` : ''}
+            ${e.sentence ? `<div class="word-sentence">${e.sentence}</div>` : ''}
+            <div class="word-source">来源: ${e.filename}</div>
+            <div class="word-actions">
+                <button class="word-btn speak" onclick="speakText('${e.word}')">🔊</button>
+                <button class="word-btn ${known ? 'known-btn' : ''}" onclick="toggleKnown('${e.word}','${e.storageKey}',this)">${known ? '✓ 已会' : '○ 已会'}</button>
+                <button class="word-btn star" onclick="toggleStar('${e.word}','${e.storageKey}',this)">${starred ? '★ 已重点' : '☆ 重点'}</button>
+                <button class="word-btn" onclick="openList('${e.relativePath}')">📖 原页</button>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function renderReviewResults() {
+    const grid = document.getElementById('reviewResults');
+    const empty = document.getElementById('reviewEmpty');
+    const info = document.getElementById('reviewInfo');
+    
+    let entries = (manifest.allEntries || []).filter(e => isWordStarred(e.word));
+    info.innerHTML = `重点词总数: <b>${entries.length}</b>`;
+    
+    if (!entries.length) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+    }
+    
+    grid.classList.remove('hidden');
+    empty.classList.add('hidden');
+    
+    if (currentReview === 'byList') {
+        const grouped = {};
+        entries.forEach(e => {
+            if (!grouped[e.listId]) grouped[e.listId] = [];
+            grouped[e.listId].push(e);
+        });
+        grid.innerHTML = Object.keys(grouped).sort((a,b)=>a.match(/\d+/)[0]-b.match(/\d+/)[0]).map(listId => `
+            <div style="grid-column:1/-1;padding:10px 14px;background:rgba(156,255,210,.06);border-radius:10px;font-size:14px;color:var(--brand)">
+                <b>${listId}</b> (${grouped[listId].length}词)
+            </div>
+            ${grouped[listId].map(e => renderReviewCard(e)).join('')}
+        `).join('');
+    } else if (currentReview === 'byTheme') {
+        const grouped = {};
+        entries.forEach(e => {
+            const t = e.theme || '未分类';
+            if (!grouped[t]) grouped[t] = [];
+            grouped[t].push(e);
+        });
+        grid.innerHTML = Object.keys(grouped).sort().map(theme => `
+            <div style="grid-column:1/-1;padding:10px 14px;background:rgba(156,255,210,.06);border-radius:10px;font-size:14px;color:var(--brand)">
+                <b>${theme}</b> (${grouped[theme].length}词)
+            </div>
+            ${grouped[theme].map(e => renderReviewCard(e)).join('')}
+        `).join('');
+    } else {
+        grid.innerHTML = entries.map(e => renderReviewCard(e)).join('');
+    }
+}
+
+function renderReviewCard(e) {
+    return `<div class="word-card starred">
+        <div class="word-word">${e.word}</div>
+        <div class="word-meta">${e.pos} ${e.zh}</div>
+        <span class="word-badge">${e.theme} · ${e.listId}</span>
+        ${e.phrase ? `<div class="word-details"><div class="word-phrase">${e.phrase}</div><div class="word-phrase-zh">${e.phraseZh}</div></div>` : ''}
+        <div class="word-actions">
+            <button class="word-btn speak" onclick="speakText('${e.word}')">🔊</button>
+            <button class="word-btn" onclick="toggleKnown('${e.word}','${e.storageKey}',this)">○ 已会</button>
+            <button class="word-btn star" onclick="toggleStar('${e.word}','${e.storageKey}',this)">★ 取消</button>
+            <button class="word-btn" onclick="openList('${e.relativePath}')">📖 原页</button>
+        </div>
+    </div>`;
+}
+
+function populateSelects() {
+    const themes = [...new Set((manifest.allEntries || []).map(e => e.theme).filter(Boolean))].sort();
+    const listNums = manifest.lists.map(l => l.listNo).sort((a,b)=>a-b);
+    
+    document.getElementById('themeSelect').innerHTML = '<option value="">按主题</option>' + themes.map(t => `<option value="${t}">${t}</option>`).join('');
+    document.getElementById('listSelect').innerHTML = '<option value="">按 List</option>' + listNums.map(n => `<option value="${n}">List ${n}</option>`).join('');
+}
+
+function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+    renderSearchResults();
+}
+
+function speakText(text) {
+    if (!window.speechSynthesis || !text) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+    const voice = voices.find(v => /en-GB|Google UK|Samantha|Daniel/i.test(v.name)) || voices.find(v => /^en/i.test(v.lang));
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
+    u.rate = 0.88;
+    speechSynthesis.speak(u);
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function openList(path, filterMode) {
+    // 保存当前状态
+    globalState.lastOpenList = path;
+    if (filterMode === true) globalState.lastFilter = 'starred';
+    else if (filterMode === false) globalState.lastFilter = 'unknown';
+    saveGlobalState();
+    window.location.href = path;
+}
+
+function downloadFile(filename, content, type) {
+    const blob = new Blob([content], {type});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+// ========== 事件绑定 ==========
+function bindEvents() {
+    // 搜索
+    document.getElementById('searchInput').addEventListener('input', () => {
+        saveGlobalState();
+        renderSearchResults();
+    });
+    
+    // 筛选按钮
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            setFilter(btn.dataset.filter);
+            saveGlobalState();
+        });
+    });
+    
+    // 主题筛选
+    document.getElementById('themeSelect').addEventListener('change', e => {
+        currentTheme = e.target.value;
+        document.getElementById('listSelect').value = '';
+        currentList = '';
+        renderSearchResults();
+    });
+    
+    // List筛选
+    document.getElementById('listSelect').addEventListener('change', e => {
+        currentList = e.target.value;
+        document.getElementById('themeSelect').value = '';
+        currentTheme = '';
+        renderSearchResults();
+    });
+    
+    // 重点回炉筛选
+    document.querySelectorAll('[data-review]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentReview = btn.dataset.review;
+            document.querySelectorAll('[data-review]').forEach(b => b.classList.toggle('active', b === btn));
+            renderReviewResults();
+        });
+    });
+    
+    // 朗读
+    document.getElementById('speakAllBtn').addEventListener('click', () => {
+        const starred = (manifest.allEntries || []).filter(e => isWordStarred(e.word));
+        if (!starred.length) return showToast('暂无重点词');
+        speakText(starred.map(e => e.word).join('. '));
+        showToast('正在朗读 ' + starred.length + ' 个词');
+    });
+    
+    // 导出TXT
+    document.getElementById('exportTxtBtn').addEventListener('click', () => {
+        const starred = (manifest.allEntries || []).filter(e => isWordStarred(e.word));
+        if (!starred.length) return showToast('暂无重点词');
+        const txt = starred.map(e => `${e.word}\t${e.pos}\t${e.zh}\t${e.theme}`).join('\n');
+        downloadFile('cet6_starred.txt', txt, 'text/plain');
+        showToast('已导出 ' + starred.length + ' 个重点词');
+    });
+    
+    // 导出JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const starred = (manifest.allEntries || []).filter(e => isWordStarred(e.word));
+        if (!starred.length) return showToast('暂无重点词');
+        const json = JSON.stringify(starred.map(e => ({word:e.word,pos:e.pos,zh:e.zh,theme:e.theme})), null, 2);
+        downloadFile('cet6_starred.json', json, 'application/json');
+        showToast('已导出 ' + starred.length + ' 个重点词');
+    });
+    
+    // 继续上次
+    document.getElementById('continueBtn').addEventListener('click', () => {
+        if (globalState.lastOpenList) {
+            window.location.href = globalState.lastOpenList;
+        } else if (manifest.lists.length) {
+            window.location.href = manifest.lists[0].relativePath;
+        }
+    });
+    
+    // 只刷重点词
+    document.getElementById('starredOnlyBtn').addEventListener('click', () => {
+        setFilter('starred');
+        document.getElementById('searchInput').value = '';
+        document.getElementById('themeSelect').value = '';
+        document.getElementById('listSelect').value = '';
+        currentTheme = '';
+        currentList = '';
+        saveGlobalState();
+        renderSearchResults();
+        document.getElementById('search').scrollIntoView({behavior:'smooth'});
+    });
+    
+    // 只刷未会词
+    document.getElementById('unknownOnlyBtn').addEventListener('click', () => {
+        setFilter('unknown');
+        document.getElementById('searchInput').value = '';
+        document.getElementById('themeSelect').value = '';
+        document.getElementById('listSelect').value = '';
+        currentTheme = '';
+        currentList = '';
+        saveGlobalState();
+        renderSearchResults();
+        document.getElementById('search').scrollIntoView({behavior:'smooth'});
+    });
+    
+    // 随机20词
+    document.getElementById('random20Btn').addEventListener('click', () => {
+        const all = manifest.allEntries || [];
+        if (!all.length) return showToast('词库为空');
+        const shuffled = [...all].sort(() => Math.random() - 0.5);
+        const random20 = shuffled.slice(0, 20);
+        
+        // 显示随机结果
+        const grid = document.getElementById('searchResults');
+        const empty = document.getElementById('searchEmpty');
+        const info = document.getElementById('resultsInfo');
+        
+        info.innerHTML = `🎲 随机抽取 <b>20</b> 词`;
+        grid.classList.remove('hidden');
+        empty.classList.add('hidden');
+        
+        grid.innerHTML = random20.map(e => {
+            const known = isWordKnown(e.word);
+            const starred = isWordStarred(e.word);
+            return `<div class="word-card ${starred ? 'starred' : ''}">
+                <div class="word-word">${e.word}</div>
+                <div class="word-meta">${e.pos} ${e.zh}</div>
+                <span class="word-badge">${e.theme} · ${e.listId}</span>
+                ${e.phrase ? `<div class="word-details"><div class="word-phrase">${e.phrase}</div><div class="word-phrase-zh">${e.phraseZh}</div></div>` : ''}
+                <div class="word-actions">
+                    <button class="word-btn speak" onclick="speakText('${e.word}')">🔊</button>
+                    <button class="word-btn ${known ? 'known-btn' : ''}" onclick="toggleKnown('${e.word}','${e.storageKey}',this)">${known ? '✓ 已会' : '○ 已会'}</button>
+                    <button class="word-btn star" onclick="toggleStar('${e.word}','${e.storageKey}',this)">${starred ? '★ 已重点' : '☆ 重点'}</button>
+                    <button class="word-btn" onclick="openList('${e.relativePath}')">📖 原页</button>
+                </div>
+            </div>`;
+        }).join('');
+        
+        showToast('已随机抽取 20 词');
+        document.getElementById('search').scrollIntoView({behavior:'smooth'});
+    });
+}
+
+// 全局函数
+window.toggleKnown = toggleKnown;
+window.toggleStar = toggleStar;
+window.openList = openList;
+window.speakText = speakText;
+
+// 启动
+if (manifest) speechSynthesis.getVoices();
+document.addEventListener('DOMContentLoaded', init);
+if (document.readyState !== 'loading') init();
+})();
+</script>
+</body>
+</html>
